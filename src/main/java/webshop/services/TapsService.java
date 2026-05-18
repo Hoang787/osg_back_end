@@ -25,8 +25,12 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.client.reactive.ReactorClientHttpConnector;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
+import org.springframework.web.reactive.function.client.WebClient;
+import org.springframework.web.reactive.function.client.WebClientResponseException;
+
 import webshop.controllers.AuthController;
 import webshop.controllers.SanitizeFilters;
 
@@ -42,6 +46,9 @@ import jakarta.persistence.criteria.CriteriaBuilder;
 import jakarta.persistence.criteria.CriteriaQuery;
 import jakarta.persistence.criteria.Root;
 import jakarta.transaction.Transactional;
+import reactor.core.publisher.Flux;
+import reactor.core.publisher.Mono;
+import reactor.netty.http.client.HttpClient;
 import webshop.models.Filter_Selected;
 import webshop.models.Filter_Selected_Categ;
 import webshop.models.Filter_Specs;
@@ -69,6 +76,8 @@ public class TapsService  {
 	
 	private HttpHeaders httpHeaders;
 	
+	private WebClient client;
+	
 	private List<String> compiereProdId;
 	
 	@Autowired
@@ -84,6 +93,7 @@ public class TapsService  {
 	    this.httpHeaders = new HttpHeaders();
 	    this.compiereProdId = new ArrayList<>();
 	    this.authController = authController;
+	    this.client = WebClient.create();
 	}
 
 
@@ -142,9 +152,32 @@ public class TapsService  {
 				   }
 			   }
 			}
-			
+			  
 		
-			
+			/*
+		     this.client = WebClient.builder()
+		    		 .clientConnector(new ReactorClientHttpConnector(
+	                            HttpClient.create().followRedirect(true)
+	                    ))
+		    		 .build();
+		 
+			 Mono<String> stockProducts = this.client.get()
+		    	      .uri(this.url)
+		    	         .header("Content-Type", "application/json")
+		    	         .headers(httpHeaders -> {
+		                     httpHeaders.add("webshop-origin", "STD");
+		                     httpHeaders.add("organization-id", "1000001");
+		                     httpHeaders.add("product-ids",  compiereProdId.toString());
+		                 })
+		    	      .retrieve()
+		    	      .bodyToMono(String.class)
+		    	      .block();
+		    	     
+
+		    	    
+		    	    System.out.println("I found that " + stockProducts.toString());  */
+		    	    
+		 
 	    productsByCategory.setCountByCategory(tapsRepository.getCountProductByCateg());
 	    productsByCategory.setList_products(products);
 		
