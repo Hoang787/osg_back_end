@@ -473,7 +473,7 @@ public class DrillsService {
 			 products = drillsRepository.findAll(specifications, pageable).getContent();
 			 productsDTO = products.stream().map(pr -> new ProductDTO(pr.getSku(), pr.getName(), pr.getFeatures(),  pr.getCompiere_product_id(), pr.getStock(), pr.getProd_images(), pr.getProd_materials())).collect(Collectors.toList());
 			 
-		/*	 this.compiereProdId.clear();			 
+			 this.compiereProdId.clear();			 
 			 
 			 for(ProductDTO prod : productsDTO) {
 				 
@@ -517,7 +517,7 @@ public class DrillsService {
 				   }
 				}	
 			}   
-		*/	
+			
 			 
 			 CriteriaBuilder builder = entityManager.getCriteriaBuilder();
 			 CriteriaQuery<Long> criteriaQuery = builder.createQuery(Long.class);

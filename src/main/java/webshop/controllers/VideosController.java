@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonMappingException;
 
+import webshop.models.Brands;
 import webshop.models.Products;
 import webshop.models.VideoYoutube;
 import webshop.models.Youtube;
@@ -32,5 +33,12 @@ public class VideosController {
 				
 		 System.out.println("Get Videos Youtube");
 	     return this.videoService.getLatestVideos();
+	}
+	
+	
+	@GetMapping("/brands") 
+	public List<Brands> getListBrands() {
+		
+		return this.videoService.getBrands();
 	}
 }

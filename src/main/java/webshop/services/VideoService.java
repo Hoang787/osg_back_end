@@ -21,14 +21,20 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonMappingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
+import jakarta.transaction.Transactional;
+import webshop.models.Brands;
 import webshop.models.StockData;
 import webshop.models.VideoYoutube;
 import webshop.models.Youtube;
 import webshop.models.YoutubeSubi;
+import webshop.repositories.BrandsRepository;
+import webshop.repositories.CategoryRepository;
 
 @Service
 public class VideoService {
 
+	@Autowired
+	private BrandsRepository brandsRepository;
 	
 	private RestTemplate restTemplate;
 	
@@ -122,6 +128,13 @@ public class VideoService {
         return this.listVideos;		
 	}
 	
+	
+	@Transactional
+	public List<Brands> getBrands() {
+		
+		return this.brandsRepository.findAll();
+	}
+ 	
 	
 	
 }

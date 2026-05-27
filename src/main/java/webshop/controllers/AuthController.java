@@ -53,9 +53,7 @@ public class AuthController {
 	            return "Error: Username is already taken!";
 	        }
 	        // Create new user's account
-	        Users newUser = new Users(
-	              
-	        );
+	        Users newUser = new Users();
 	        userRepository.save(newUser);
 	        return "User registered successfully!";
 	    }
