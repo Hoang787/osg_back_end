@@ -17,7 +17,7 @@ public class Taps extends Products {
 	  
 	  private String type;
 	  
-	  private String type_tap;
+	  private String tool_type;
 	  
 	  private String thread_type;
 
@@ -33,9 +33,9 @@ public class Taps extends Products {
 	  
       private String functional_length;
 	  
-	  private String maximum_usefull_length;
+	  private String usable_length;
 	  
-	  private String number_of_grooves;
+	  private String number_of_flutes;
 	  
 	  private String pilot_hole_diameter;
 	  
@@ -53,9 +53,9 @@ public class Taps extends Products {
 	  
 	  private String phd_min;
 	  
-      private String nominal_thread_inches;
+      private String td_inches;
       
-      private String nominal_thread_diameter;
+      private String td_diameter;
 	  
 	  private String coating;
 	  
@@ -88,19 +88,17 @@ public class Taps extends Products {
 	  }
 	  
       
-
-	  public Taps(String sub_family, String type, String type_tap, String thread_type, String thread_pitch,
+	  public Taps(String sub_family, String type, String tool_type, String thread_type, String thread_pitch,
 			String shank_diameter, String din, String square_dimension, String hole_type_application,
-			String functional_length, String maximum_usefull_length, String number_of_grooves,
-			String pilot_hole_diameter, String thread_chamfer_length, String thread_chamfer_type,
-			String thread_tolerance, String td, String phd, String phd_max, String phd_min,
-			String nominal_thread_inches, String nominal_thread_diameter, String coating, String tool_material,
+			String functional_length, String usable_length, String number_of_flutes, String pilot_hole_diameter,
+			String thread_chamfer_length, String thread_chamfer_type, String thread_tolerance, String td, String phd,
+			String phd_max, String phd_min, String td_inches, String td_diameter, String coating, String tool_material,
 			String internal_coolant_ic, String cutting_direction, String a_brand, ArrayList<String> suggestions,
 			Images prod_images, Materials prod_materials, Documents prod_documents, Cutting_Speeds cutting_speeds) {
 		
 		this.sub_family = sub_family;
 		this.type = type;
-		this.type_tap = type_tap;
+		this.tool_type = tool_type;
 		this.thread_type = thread_type;
 		this.thread_pitch = thread_pitch;
 		this.shank_diameter = shank_diameter;
@@ -108,8 +106,8 @@ public class Taps extends Products {
 		this.square_dimension = square_dimension;
 		this.hole_type_application = hole_type_application;
 		this.functional_length = functional_length;
-		this.maximum_usefull_length = maximum_usefull_length;
-		this.number_of_grooves = number_of_grooves;
+		this.usable_length = usable_length;
+		this.number_of_flutes = number_of_flutes;
 		this.pilot_hole_diameter = pilot_hole_diameter;
 		this.thread_chamfer_length = thread_chamfer_length;
 		this.thread_chamfer_type = thread_chamfer_type;
@@ -118,8 +116,8 @@ public class Taps extends Products {
 		this.phd = phd;
 		this.phd_max = phd_max;
 		this.phd_min = phd_min;
-		this.nominal_thread_inches = nominal_thread_inches;
-		this.nominal_thread_diameter = nominal_thread_diameter;
+		this.td_inches = td_inches;
+		this.td_diameter = td_diameter;
 		this.coating = coating;
 		this.tool_material = tool_material;
 		this.internal_coolant_ic = internal_coolant_ic;
@@ -130,7 +128,8 @@ public class Taps extends Products {
 		this.prod_materials = prod_materials;
 		this.prod_documents = prod_documents;
 		this.cutting_speeds = cutting_speeds;
-	}
+	  }
+
 
 
 
@@ -145,15 +144,38 @@ public class Taps extends Products {
 	  }
 
 
+	  public String getTool_type() {
+		return tool_type;
+	}
 
-	  public String getType_tap() {
-		  return type_tap;
+
+
+	  public void setTool_type(String tool_type) {
+		  this.tool_type = tool_type;
 	  }
 
 
 
-	  public void setType_tap(String type_tap) {
-		  this.type_tap = type_tap;
+	  public String getTd_inches() {
+		  return td_inches;
+	  }
+
+
+
+	  public void setTd_inches(String td_inches) {
+		  this.td_inches = td_inches;
+	  }
+
+
+
+	  public String getTd_diameter() {
+		  return td_diameter;
+	  }
+
+
+
+	  public void setTd_diameter(String td_diameter) {
+		  this.td_diameter = td_diameter;
 	  }
 
 
@@ -241,27 +263,26 @@ public class Taps extends Products {
 	  }
 
 
+	  public String getUsable_length() {
+		return usable_length;
+	}
 
-	  public String getMaximum_usefull_length() {
-		  return maximum_usefull_length;
+
+
+	  public void setUsable_length(String usable_length) {
+		  this.usable_length = usable_length;
 	  }
 
 
 
-	  public void setMaximum_usefull_length(String maximum_usefull_length) {
-		  this.maximum_usefull_length = maximum_usefull_length;
+	  public String getNumber_of_flutes() {
+		  return number_of_flutes;
 	  }
 
 
 
-	  public String getNumber_of_grooves() {
-		  return number_of_grooves;
-	  }
-
-
-
-	  public void setNumber_of_grooves(String number_of_grooves) {
-		  this.number_of_grooves = number_of_grooves;
+	  public void setNumber_of_flutes(String number_of_flutes) {
+		  this.number_of_flutes = number_of_flutes;
 	  }
 
 
@@ -358,30 +379,6 @@ public class Taps extends Products {
 
 	  public void setPhd_min(String phd_min) {
 		  this.phd_min = phd_min;
-	  }
-
-
-
-	  public String getNominal_thread_inches() {
-		  return nominal_thread_inches;
-	  }
-
-
-
-	  public void setNominal_thread_inches(String nominal_thread_inches) {
-		  this.nominal_thread_inches = nominal_thread_inches;
-	  }
-
-
-
-	  public String getNominal_thread_diameter() {
-		  return nominal_thread_diameter;
-	  }
-
-
-
-	  public void setNominal_thread_diameter(String nominal_thread_diameter) {
-		  this.nominal_thread_diameter = nominal_thread_diameter;
 	  }
 
 

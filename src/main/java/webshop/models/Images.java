@@ -23,7 +23,8 @@ public class Images {
 	@GeneratedValue(strategy=GenerationType.IDENTITY)
 	private int id;
 	
-	private String product_icons;
+	@Column(length = 1000)
+	private ArrayList<String> product_icons;
 	
 	@Column(length = 1000)
 	private ArrayList<String> product_icons_file_path;
@@ -81,10 +82,10 @@ public class Images {
 
    
 
-	public Images(int id, String product_icons, ArrayList<String> product_icons_file_path, String product_images,
-			ArrayList<String> product_images_file_path, String drawings, ArrayList<String> drawings_file_path,
-			Taps productTap, Drills productDrill, Mills productEndMill, Reamers productReamer,
-			Indexables productIndexable, Gauges productGauge) {
+	public Images(int id, ArrayList<String> product_icons, ArrayList<String> product_icons_file_path,
+			String product_images, ArrayList<String> product_images_file_path, String drawings,
+			ArrayList<String> drawings_file_path, Taps productTap, Drills productDrill, Mills productEndMill,
+			Reamers productReamer, Indexables productIndexable, Gauges productGauge) {
 		
 		this.id = id;
 		this.product_icons = product_icons;
@@ -103,7 +104,6 @@ public class Images {
 
 
 
-
 	public int getId() {
 		return id;
 	}
@@ -117,15 +117,14 @@ public class Images {
 
 
 
-
-	public String getProduct_icons() {
+	public ArrayList<String> getProduct_icons() {
 		return product_icons;
 	}
 
 
 
 
-	public void setProduct_icons(String product_icons) {
+	public void setProduct_icons(ArrayList<String> product_icons) {
 		this.product_icons = product_icons;
 	}
 

@@ -213,7 +213,7 @@ public class FilterCategService {
 		        break;
 			
 			case "Type Tap":	
-				paramQuery = "type_tap";
+				paramQuery = "tool_type";
 				break;
 
 			case "Hole Type Application":
