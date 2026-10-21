@@ -14,7 +14,7 @@ import com.fasterxml.jackson.databind.JsonMappingException;
 
 import webshop.models.Brands;
 import webshop.models.Products;
-import webshop.models.VideoYoutube;
+import webshop.models.Video;
 import webshop.models.Youtube;
 import webshop.services.ProductsService;
 import webshop.services.VideoService;
@@ -29,7 +29,7 @@ public class VideosController {
 	private VideoService videoService;
 
 	@GetMapping()
-	public List<VideoYoutube> getVideosYoutube() throws JsonMappingException, JsonProcessingException {
+	public List<Video> getVideosYoutube() throws JsonMappingException, JsonProcessingException {
 				
 		 System.out.println("Get Videos Youtube");
 	     return this.videoService.getLatestVideos();

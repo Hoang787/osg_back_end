@@ -4,6 +4,7 @@ import java.util.ArrayList;
 
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 
@@ -15,7 +16,7 @@ public class Mills extends Products {
 
 	  private String cutting_diameter;
 	  
-	  private String groove_length;
+	  private String din;
 	  
 	  private String shank_diameter;
 	  
@@ -23,9 +24,9 @@ public class Mills extends Products {
 	  
 	  private String corner_radius;
 	  
-	  private String geometry;
+	  private String spec;
 	  
-      private String peripheral_cutting_edge;
+      private String number_cutting_edge;
 	  
 	  private String functional_length;
 	  
@@ -58,19 +59,19 @@ public class Mills extends Products {
 
 
 
-	  public Mills(String cutting_diameter, String groove_length, String shank_diameter, String usable_length,
-			String corner_radius, String geometry, String peripheral_cutting_edge, String functional_length,
+	  public Mills(String cutting_diameter, String number_of_flute, String shank_diameter, String usable_length,
+			String corner_radius, String spec, String peripheral_cutting_edge, String functional_length,
 			String shank_type, String depth_cut_maximum, String tool_material, String internal_coolant_ic,
 			String a_brand, String usable_length_diameter_rate, ArrayList<String> suggestions, Images prod_images,
 			Materials prod_materials, Documents prod_documents) {
 		
 		this.cutting_diameter = cutting_diameter;
-		this.groove_length = groove_length;
+		this.din = number_of_flute;
 		this.shank_diameter = shank_diameter;
 		this.usable_length = usable_length;
 		this.corner_radius = corner_radius;
-		this.geometry = geometry;
-		this.peripheral_cutting_edge = peripheral_cutting_edge;
+		this.spec = spec;
+		this.number_cutting_edge = peripheral_cutting_edge;
 		this.functional_length = functional_length;
 		this.shank_type = shank_type;
 		this.depth_cut_maximum = depth_cut_maximum;
@@ -98,14 +99,26 @@ public class Mills extends Products {
 
 
 
-	  public String getGroove_length() {
-		  return groove_length;
+	  public String getDin() {
+		return din;
+	}
+
+
+
+	  public void setDin(String din) {
+		  this.din = din;
 	  }
 
 
 
-	  public void setGroove_length(String groove_length) {
-		  this.groove_length = groove_length;
+	  public String getSpec() {
+		  return spec;
+	  }
+
+
+
+	  public void setSpec(String spec) {
+		  this.spec = spec;
 	  }
 
 
@@ -146,26 +159,14 @@ public class Mills extends Products {
 
 
 
-	  public String getGeometry() {
-		  return geometry;
-	  }
+	  public String getNumber_cutting_edge() {
+		return number_cutting_edge;
+	}
 
 
 
-	  public void setGeometry(String geometry) {
-		  this.geometry = geometry;
-	  }
-
-
-
-	  public String getPeripheral_cutting_edge() {
-		  return peripheral_cutting_edge;
-	  }
-
-
-
-	  public void setPeripheral_cutting_edge(String peripheral_cutting_edge) {
-		  this.peripheral_cutting_edge = peripheral_cutting_edge;
+	  public void setNumber_cutting_edge(String number_cutting_edge) {
+		  this.number_cutting_edge = number_cutting_edge;
 	  }
 
 

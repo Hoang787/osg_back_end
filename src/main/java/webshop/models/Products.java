@@ -6,9 +6,11 @@ import java.util.Date;
 import java.util.List;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.google.api.client.json.Json;
 
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
+import jakarta.persistence.Convert;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
@@ -36,7 +38,8 @@ public class Products {
 
 	  private String size;
 	  
-	  @Column(length = 1000)
+	 
+	  @Column(length = 2000)
 	  private ArrayList<String> features;
 
 	  private String description;

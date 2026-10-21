@@ -18,6 +18,8 @@ public class Brands {
     private String description;
     
     private String image;
+        
+    private String link;
 
     
 	public Brands() {
@@ -25,13 +27,17 @@ public class Brands {
 	}
 
 
-	public Brands(int id, String name, String description, String image) {
-		
+	public Brands(int id, String name, String description, String image, String link) {
+		super();
 		this.id = id;
 		this.name = name;
 		this.description = description;
 		this.image = image;
+		this.link = link;
 	}
+
+
+
 
 
 	public int getId() {
@@ -73,6 +79,17 @@ public class Brands {
 	public void setImage(String image) {
 		this.image = image;
 	}
-    
-    
+
+
+	public String getLink() {
+		return link;
+	}
+
+
+	public void setLink(String link) {
+		this.link = link;
+	}
+	
+	
+	    
 }

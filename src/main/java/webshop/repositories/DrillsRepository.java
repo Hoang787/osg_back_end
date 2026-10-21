@@ -1,5 +1,6 @@
 package webshop.repositories;
 
+import java.util.List;
 import java.util.stream.Stream;
 
 import org.springframework.data.domain.Pageable;
@@ -23,12 +24,17 @@ public interface DrillsRepository extends JpaRepository<Drills, String>, PagingA
 	 
 	 
 	 
-	 @Query("Select count(*) from Drills d where d.family = 'Drills'")
+	 @Query("Select count(*) from Drills p where p.webshop_show_stores = 'All' order by p.rankingByEdp asc")
 	 int getCountProductByCateg();
 	 
 	 
 	 @Query("Select p from Drills p where p.sku = :sku")
 	 Drills getProductBySku(@Param("sku") String sku);
+	 
+	 
+	 @Query("Select p from Drills p LEFT JOIN p.prod_images i LEFT JOIN p.prod_materials m where p.usable_length >= :hole_depth") 
+	 /* @Query("Select p.sku, p.name from Drills p LEFT JOIN p.prod_images i LEFT JOIN p.prod_materials m where p.usable_length >= :hole_depth") */
+	 List<Drills> getProductByUsableLength(@Param("hole_depth") double hole_depth, Pageable pageable);
 	 
 
 }

@@ -37,37 +37,37 @@ public class Documents {
 	
 	
 	@OneToOne(fetch = FetchType.LAZY)
-	@JoinColumn(name = "product_tap")
+	@JoinColumn(name = "product_tap", referencedColumnName = "sku", unique = true)
 	@JsonIgnore
 	private Taps productTap;
 	
 	
 	@OneToOne(fetch = FetchType.LAZY)
-	@JoinColumn(name = "product_drill")
+	@JoinColumn(name = "product_drill", referencedColumnName = "sku", unique = true)
 	@JsonIgnore
 	private Drills productDrill;
 	
 	
 	@OneToOne(fetch = FetchType.LAZY)
-	@JoinColumn(name = "product_mill")
+	@JoinColumn(name = "product_mill", referencedColumnName = "sku", unique = true)
 	@JsonIgnore
 	private Mills productEndMill;
 	
 	
 	@OneToOne(fetch = FetchType.LAZY)
-	@JoinColumn(name = "product_reamer")
+	@JoinColumn(name = "product_reamer", referencedColumnName = "sku", unique = true)
 	@JsonIgnore
 	private Reamers productReamer;
 	
 	
 	@OneToOne(fetch = FetchType.LAZY)
-	@JoinColumn(name = "product_indexable")
+	@JoinColumn(name = "product_indexable", referencedColumnName = "sku", unique = true)
 	@JsonIgnore
 	private Indexables productIndexable;
 	
 	
 	@OneToOne(fetch = FetchType.LAZY)
-	@JoinColumn(name = "product_gauge")
+	@JoinColumn(name = "product_gauge", referencedColumnName = "sku", unique = true)
 	@JsonIgnore
 	private Gauges productGauge;
 	

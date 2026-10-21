@@ -90,7 +90,7 @@ public class EndMillsService {
 			
 		 try { 
 			 
-		    String hql = "SELECT p.sku, p.name, p.features, p.compiere_product_id, p.stock, p.prod_images, p.prod_materials FROM Mills p order by p.rankingByEdp asc";
+		    String hql = "SELECT p.sku, p.name, p.features, p.compiere_product_id, p.stock, p.prod_images, p.prod_materials FROM Mills p Where p.webshop_show_stores = 'All' order by p.rankingByEdp asc";
 			TypedQuery<ProductDTO> query = sessionQuery.createQuery(hql, ProductDTO.class);
 			query.setFirstResult(0);
 			query.setMaxResults(100);
@@ -214,6 +214,8 @@ public class EndMillsService {
 		} 
 		
 		
+		
+
 		@Transactional
 		public List<Filter_Specs> getFiltersByCriterias(Filter_Selected_Categ listFiltersSelected) {
 			 
@@ -228,8 +230,8 @@ public class EndMillsService {
 		     int id = 0;
 		     String paramQuery;
 			
-		     ArrayList<String> millsFilters = new ArrayList<>(Arrays.asList("material" ,"internal_coolant_ic",  "tool_material", "geometry", "cutting_diameter",  "corner_radius", "usable_length", "shank_diameter", "shank_type",  
-		              "depth_cut_maximum", "peripheral_cutting_edge" ));
+		     ArrayList<String> millsFilters = new ArrayList<>(Arrays.asList("prod_materials" ,"internal_coolant_ic",  "tool_material", "spec", "cutting_diameter",  "corner_radius", "usable_length", "shank_diameter", "shank_type",  
+		              "depth_cut_maximum", "number_cutting_edge" ));
 
 									
 			String hql = "Select Distinct ";	
@@ -237,7 +239,9 @@ public class EndMillsService {
 			
 			 
 			listSelected = listSelected.stream().filter(filt -> filt.getFilterSelected().size() != 0).collect(Collectors.toList());
-				
+			
+			if(listSelected.size() > 0) {
+			
 			 for(int i = 0; i < listSelected.size(); i++) {
 				 
 			    if(millsFilters.indexOf(listSelected.get(i).getName()) != -1 && listSelected.get(i).getFilterSelected().size() > 0) {
@@ -246,21 +250,33 @@ public class EndMillsService {
 			    	
 			    	millsFilters.remove(index);
 			    	
-			    		  		    				    		  
+
+			    	if(listSelected.get(i).getName().equalsIgnoreCase("prod_materials")) {
+			    		
+		    		    conditions += "m.material_name";
+					    conditions += " Like ";
+					    
+					    conditions += "'%" + listSelected.get(i).getFilterSelected().get(0) + "%'";
+					   
+		    			
+		    		} else {
+			    	
 			    	    conditions += listSelected.get(i).getName();
 					    conditions += " = ";
 					    
 					    conditions += "'" + listSelected.get(i).getFilterSelected().get(0) + "'";
-					    index = i;
-					    index++;
+					   
+		    		}
+			    	
+			    	 index = i;
+					 index++;
 					    
-					    if(index < listSelected.size()) {
-					    	conditions += " and ";
-					    }
-			    	  
-			    } 			 
-			 }
-			 
+					 conditions += " and ";	
+				  }
+				}
+			  }
+					
+				 conditions += "webshop_show_stores = 'All'";
 			 
 			 for(String filter : millsFilters) { 
 				 
@@ -271,31 +287,27 @@ public class EndMillsService {
 				 Filter_Specs filterSpec = new Filter_Specs();
 				 id++;
 				 			 
-				 if((conditions.contains("=") || conditions.contains(">")) && (!filter.equalsIgnoreCase("material"))) {
+				
+				 if((conditions.contains("=") || conditions.contains(">")) && !conditions.contains("Like") && !filter.equalsIgnoreCase("prod_materials")) {
 						
-				     hql += filter + " From Mills" + conditions;
-				 }   
-				 
-				 else if((conditions.contains("=") || conditions.contains(">")) && filter.equalsIgnoreCase("material") ) {
-				    	
-					
-					 hql += "m.material_name " + "From Mills t Inner Join t.prod_materials m" + conditions;
-				 
+				     hql += filter + " From Mills p" + conditions;
 				 }
-				 			 
-				 else if((!conditions.contains("=") || !conditions.contains(">")) && filter.equalsIgnoreCase("material") ) {
-				    	
-					
-					 hql += "m.material_name " + "From Mills t Inner Join t.prod_materials m";
-				 
-				 }
-				 			 
-				 else {
-					 
-					 hql += filter + " From Mills";
+				     
+				 else if((conditions.contains("=") || conditions.contains(">")) && filter.equalsIgnoreCase("prod_materials")) {
+							
+					 hql += "m.material_name" + " From Mills p Inner Join p.prod_materials m" + conditions;
 				 } 
-		 		  
 				 
+				 else if(conditions.contains("Like") && !filter.equalsIgnoreCase("prod_materials")) {
+					 
+					 hql += filter + " From Mills p Inner Join p.prod_materials m" + conditions;
+				 }
+				
+				 else {
+					 hql += filter + " From Mills";
+				 }
+		 		  
+		 		  				 
 				try { 	
 									 					 
 				  TypedQuery<String> query = sessionQuery.createQuery(hql, String.class );
@@ -306,7 +318,7 @@ public class EndMillsService {
 				   
 				   ArrayList<String> newOptions = new ArrayList<>();
 				   
-				   if (filter.equalsIgnoreCase("material")) {
+				   if (filter.equalsIgnoreCase("prod_materials")) {
 					   				   
 					   ArrayList<String> updatedOptions = new ArrayList<>(listFiltersOptions);
 					   
@@ -323,7 +335,7 @@ public class EndMillsService {
 					   });
 				   } 
 				   
-				   if (filter.equalsIgnoreCase("geometry")) {
+				   if (filter.equalsIgnoreCase("spec")) {
 					   
 					   ArrayList<String> updatedOptions = new ArrayList<>(listFiltersOptions);
 					   
@@ -341,7 +353,7 @@ public class EndMillsService {
 				
 				   filterSpec.setName(this.getFilterName(filter));
 				   
-                   if (filter.equalsIgnoreCase("material") || filter.equalsIgnoreCase("geometry")) {
+                   if (filter.equalsIgnoreCase("prod_materials") || filter.equalsIgnoreCase("spec")) {
 					   
 					   filterSpec.setOptions(newOptions);				   
 				   } else {			   
@@ -379,7 +391,7 @@ public class EndMillsService {
 			
 			switch(filterName)  {
 			
-			case "material":	
+			case "prod_materials":	
 				name = "Material";
 				break;
 			
@@ -392,6 +404,10 @@ public class EndMillsService {
 				break; 
 
 			case "geometry":	
+				name = "Geometry";
+				break;
+				
+			case "spec":	
 				name = "Geometry";
 				break;
 
@@ -419,7 +435,7 @@ public class EndMillsService {
 				name = "Depth Of Cut Maximum (APMX)";
 				break;
 
-			case "peripheral_cutting_edge":
+			case "number_cutting_edge":
 				name = "Number Of Cutting Edge (ZEFP)";
 				break; 
 				
@@ -429,6 +445,7 @@ public class EndMillsService {
 				
 			return name;
 		}
+		
 		
 		
 		
@@ -443,37 +460,36 @@ public class EndMillsService {
 		  		
 			 Specification<Mills> specifications = EndMillsSpecifications.getSpecification(listFiltersSelected);
 			
-	         Sort sort = null;
+			 Sort sort =  Sort.by("rankingByEdp").ascending();
 			 
-			 List<Filter_Selected> filtersMaterial = new ArrayList<>();
-			 filtersMaterial = listFiltersSelected.getFilters_Selected().stream().filter(fi -> fi.getName().equalsIgnoreCase("prod_materials")).map(fi -> new Filter_Selected(fi.getName(), fi.getFilterSelected())).collect(Collectors.toList());			 
+			 Filter_Selected filtersMaterial = new Filter_Selected();
+			 filtersMaterial = listFiltersSelected.getFilters_Selected().stream().filter(fi -> fi.getName().equalsIgnoreCase("prod_materials")).findFirst().orElse(null);
 			 
-	         if(filtersMaterial.size() > 0) {
+              
+			 if(filtersMaterial != null) {
 	        	 
-	          for(Filter_Selected fi : filtersMaterial) {     
-	        	          	  
-	        	 if(fi.getFilterSelected().size() > 0) {
+	        	 if(filtersMaterial.getFilterSelected().size() > 0) {
 	        	         	  
-	        	 for(String opt : fi.getFilterSelected()) {
+	        	 for(String opt : filtersMaterial.getFilterSelected()) {
 	        		  
 	        		  
 	        		  if(opt.equalsIgnoreCase("material_1")) {       			  
-	        			 sort = Sort.by("rankingByp").ascending().and(Sort.by("rankingByEdp").ascending());
+	        			 sort = Sort.by("rankingByp").ascending();
 	        		  }
 	        		  if(opt.equalsIgnoreCase("material_2")) {       			  
-	         			 sort = Sort.by("rankingBym").ascending().and(Sort.by("rankingByEdp").ascending());
+	         			 sort = Sort.by("rankingBym").ascending();
 	         		  }
 	        		  if(opt.equalsIgnoreCase("material_3")) {       			  
-	         			 sort = Sort.by("rankingByk").ascending().and(Sort.by("rankingByEdp").ascending());
+	         			 sort = Sort.by("rankingByk").ascending();
 	         		  }
 	        		  if(opt.equalsIgnoreCase("material_4")) {       			  
-	         			 sort = Sort.by("rankingByn").ascending().and(Sort.by("rankingByEdp").ascending());
+	         			 sort = Sort.by("rankingByn").ascending();
 	         		  }
 	        		  if(opt.equalsIgnoreCase("material_5")) {       			  
-	         			 sort = Sort.by("rankingBys").ascending().and(Sort.by("rankingByEdp").ascending());
+	         			 sort = Sort.by("rankingBys").ascending();
 	         		  }
 	        		  if(opt.equalsIgnoreCase("material_6")) {       			  
-	         			 sort = Sort.by("rankingByh").ascending().and(Sort.by("rankingByEdp").ascending());
+	         			 sort = Sort.by("rankingByh").ascending();
 	         		  }
 	        		  
 	        		}
@@ -481,9 +497,7 @@ public class EndMillsService {
 	            } 
 	          }
 	          
-	         } else {
-	        	 sort = Sort.by("rankingByEdp").ascending();    
-	         }  
+	        
 	            
 			 
 			 Pageable pageable = PageRequest.of(listFiltersSelected.getCurrentPage(), listFiltersSelected.getSize(), sort);
@@ -545,7 +559,8 @@ public class EndMillsService {
 			    
 			    
 			    	if (listFiltersSelected.getCategory() != null) {
-		                predicates.add(builder.equal(builder.lower(millsRoot.get("family")), listFiltersSelected.getCategory().toLowerCase()));	            
+		                predicates.add(builder.equal(builder.lower(millsRoot.get("family")), listFiltersSelected.getCategory().toLowerCase()));	  
+		                predicates.add(builder.equal(builder.lower(millsRoot.get("webshop_show_stores")), "All".toLowerCase()));
 		            }
 		            
 		               for(Filter_Selected fi : listFiltersSelected.getFilters_Selected()) {

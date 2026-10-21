@@ -34,7 +34,7 @@ public class Categories {
     
     @ManyToMany(cascade = CascadeType.ALL)
     @JoinTable(
-      name = "categorie_specs", 
+      name = "spec_categs", 
       joinColumns = @JoinColumn(name = "categ_id"), 
       inverseJoinColumns = @JoinColumn(name = "spec_id"))   
     List<Specifications> specifications = new ArrayList<>();

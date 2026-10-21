@@ -10,8 +10,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import webshop.models.Users;
-import webshop.repositories.UserRepository;
+import webshop.models.User;
 import webshop.services.JwtService;
 
 @RestController
@@ -22,15 +21,14 @@ public class AuthController {
 	    @Autowired
 	    private AuthenticationManager authenticationManager;
 	  
-	    @Autowired
-	    private UserRepository userRepository;
-	  
+	 
+	 /* 
 	    @Autowired
 	    private JwtService jwtUtils;
 	   
 	    
 	    @PostMapping("/signin")
-	    public String authenticateUser(@RequestBody Users user) {
+	    public String authenticateUser(@RequestBody User user) {
 	    	
 	    	System.out.println(user.getUsername());
 	        Authentication authentication = authenticationManager.authenticate(
@@ -48,16 +46,16 @@ public class AuthController {
 	    
 	  
 	    @PostMapping("/signup")
-	    public String registerUser(@RequestBody Users user) {
+	    public String registerUser(@RequestBody User user) {
 	        if (userRepository.existsByUsername(user.getUsername())) {
 	            return "Error: Username is already taken!";
 	        }
 	        // Create new user's account
-	        Users newUser = new Users();
+	        User newUser = new User();
 	        userRepository.save(newUser);
 	        return "User registered successfully!";
 	    }
-	    
+	    */
 	    
 
 }

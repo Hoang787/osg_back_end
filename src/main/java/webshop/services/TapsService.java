@@ -111,7 +111,7 @@ public class TapsService  {
 		
 	 try { 
 		 
-	    String hql = "SELECT p.sku, p.name, p.features, p.compiere_product_id, p.stock, p.prod_images, p.prod_materials FROM Taps p where p.w_store = '1' order by p.brand, p.rankingByEdp asc";
+	    String hql = "SELECT p.sku, p.name, p.features, p.compiere_product_id, p.stock, p.prod_images, p.prod_materials FROM Taps p where p.webshop_show_stores = 'All' order by p.rankingByEdp asc";
 		TypedQuery<ProductDTO> query = sessionQuery.createQuery(hql, ProductDTO.class);
 		query.setFirstResult(0);
 		query.setMaxResults(100);
@@ -121,7 +121,7 @@ public class TapsService  {
 		this.compiereProdId.clear();
 		products.forEach(prod -> compiereProdId.add(prod.getCompiere_product_id()));
 		
-			
+		
 		 httpHeaders.setAccept(Arrays.asList(MediaType.APPLICATION_JSON));
 		    httpHeaders.setContentType(MediaType.APPLICATION_JSON);
 		    httpHeaders.set("webshop-origin", "STD");
@@ -153,31 +153,8 @@ public class TapsService  {
 			   }
 			}
 			  
-		
-			/*
-		     this.client = WebClient.builder()
-		    		 .clientConnector(new ReactorClientHttpConnector(
-	                            HttpClient.create().followRedirect(true)
-	                    ))
-		    		 .build();
 		 
-			 Mono<String> stockProducts = this.client.get()
-		    	      .uri(this.url)
-		    	         .header("Content-Type", "application/json")
-		    	         .headers(httpHeaders -> {
-		                     httpHeaders.add("webshop-origin", "STD");
-		                     httpHeaders.add("organization-id", "1000001");
-		                     httpHeaders.add("product-ids",  compiereProdId.toString());
-		                 })
-		    	      .retrieve()
-		    	      .bodyToMono(String.class)
-		    	      .block();
-		    	     
-
-		    	    
-		    	    System.out.println("I found that " + stockProducts.toString());  */
-		    	    
-		 
+		System.out.println(tapsRepository.getCountProductByCateg());
 	    productsByCategory.setCountByCategory(tapsRepository.getCountProductByCateg());
 	    productsByCategory.setList_products(products);
 		
@@ -245,8 +222,8 @@ public class TapsService  {
 	    ProductByCategory productsByCategory = new ProductByCategory();
 	  		
 		 Specification<Taps> specifications = TapsSpecifications.getSpecification(listFiltersSelected);
-	  /* Sort sort = null; */
-		 Sort sort = Sort.by("brand").ascending();
+	
+		 Sort sort = Sort.by("rankingByEdp").ascending();
 		
 		 Filter_Selected filtersMaterial = new Filter_Selected();
 		 filtersMaterial = listFiltersSelected.getFilters_Selected().stream().filter(fi -> fi.getName().equalsIgnoreCase("prod_materials")).findFirst().orElse(null);
@@ -261,30 +238,28 @@ public class TapsService  {
         		  
         		  
         		  if(opt.equalsIgnoreCase("material_1")) {       			  
-        			 sort = Sort.by("rankingByp").ascending().and(Sort.by("rankingByEdp").ascending());
+        			 sort = Sort.by("rankingByp").ascending();
         		  }
         		  if(opt.equalsIgnoreCase("material_2")) {       			  
-         			 sort = Sort.by("rankingBym").ascending().and(Sort.by("rankingByEdp").ascending());
+         			 sort = Sort.by("rankingBym").ascending();
          		  }
         		  if(opt.equalsIgnoreCase("material_3")) {       			  
-         			 sort = Sort.by("rankingByk").ascending().and(Sort.by("rankingByEdp").ascending());
+         			 sort = Sort.by("rankingByk").ascending();
          		  }
         		  if(opt.equalsIgnoreCase("material_4")) {       			  
-         			 sort = Sort.by("rankingByn").ascending().and(Sort.by("rankingByEdp").ascending());
+         			 sort = Sort.by("rankingByn").ascending();
          		  }
         		  if(opt.equalsIgnoreCase("material_5")) {       			  
-         			 sort = Sort.by("rankingBys").ascending().and(Sort.by("rankingByEdp").ascending());
+         			 sort = Sort.by("rankingBys").ascending();
          		  }
         		  if(opt.equalsIgnoreCase("material_6")) {       			  
-         			 sort = Sort.by("rankingByh").ascending().and(Sort.by("rankingByEdp").ascending());
+         			 sort = Sort.by("rankingByh").ascending();
          		  }
         		  
         		}
         		  	        	  
             }          
-         } else {
-         	sort = sort.and(Sort.by("rankingByEdp").ascending());   
-         }        
+         }   
            
          System.out.println(sort);
 		 
@@ -339,9 +314,8 @@ public class TapsService  {
 				   }
 				}	
 			}
-		
-			
-		 
+	
+					 
 		 CriteriaBuilder builder = entityManager.getCriteriaBuilder();
 		 CriteriaQuery<Long> criteriaQuery = builder.createQuery(Long.class);
 		 Root<Taps> tapsRoot = criteriaQuery.from(Taps.class);
@@ -351,7 +325,8 @@ public class TapsService  {
 		    
 		    
 		    	if (listFiltersSelected.getCategory() != null) {
-	                predicates.add(builder.equal(builder.lower(tapsRoot.get("family")), listFiltersSelected.getCategory().toLowerCase()));	            
+	                predicates.add(builder.equal(builder.lower(tapsRoot.get("family")), listFiltersSelected.getCategory().toLowerCase()));	 
+	                predicates.add(builder.equal(builder.lower(tapsRoot.get("webshop_show_stores")), "All".toLowerCase()));
 	            }
 	            
 	               for(Filter_Selected fi : listFiltersSelected.getFilters_Selected()) {
@@ -396,7 +371,6 @@ public class TapsService  {
 	}
 	
 	
-	
 	@Transactional
 	public List<Filter_Specs> getFiltersByCriterias(Filter_Selected_Categ listFiltersSelected) throws Exception {
 		 
@@ -411,16 +385,17 @@ public class TapsService  {
 	     int id = 0;
 	     String paramQuery;
 		
-		List<String> tapsFilters = new ArrayList<>(Arrays.asList( "material", "type_tap", "hole_type_application", "thread_type", "internal_coolant_ic", "td", "thread_pitch", "thread_tolerance", "thread_chamfer_length", "cutting_direction", "din", 
+		List<String> tapsFilters = new ArrayList<>(Arrays.asList( "prod_materials", "tool_type", "hole_type_application", "thread_type", "internal_coolant_ic", "td", "thread_pitch", "thread_tolerance", "thread_chamfer_length", "cutting_direction", "din", 
                 "tool_material", "shank_diameter"));
 		
-		
-		
+			
 		String hql = "Select Distinct ";	
 		String conditions = " Where ";
 		
-		 
+			 
 		listSelected = listSelected.stream().filter(filt -> filt.getFilterSelected().size() != 0).collect(Collectors.toList());
+		
+		if(listSelected.size() > 0) {
 			
 		 for(int i = 0; i < listSelected.size(); i++) {
 			 
@@ -430,20 +405,33 @@ public class TapsService  {
 		    	
 		    	tapsFilters.remove(index);
 		    	
+		    	
+		    	if(listSelected.get(i).getName().equalsIgnoreCase("prod_materials")) {
+		    		
+	    		    conditions += "m.material_name";
+				    conditions += " Like ";
+				    
+				    conditions += "'%" + listSelected.get(i).getFilterSelected().get(0) + "%'";
+				   
+	    			
+	    		} else {
+		    	
 		    	    conditions += listSelected.get(i).getName();
 				    conditions += " = ";
 				    
 				    conditions += "'" + listSelected.get(i).getFilterSelected().get(0) + "'";
-				    index = i;
-				    index++;
+				   
+	    		}
+		    	
+		    	 index = i;
+				 index++;
 				    
-				    if(index < listSelected.size()) {
-				    	conditions += " and ";
-				    }
-		    } 
-		    
-		 
-		 }
+				 conditions += " and ";	
+		    } 		 
+		  }
+		} 
+			
+		 conditions += "webshop_show_stores = 'All'";
 		 
 		 
 		 for(String filter : tapsFilters) { 
@@ -455,29 +443,27 @@ public class TapsService  {
 			 Filter_Specs filterSpec = new Filter_Specs();
 			 id++;
 			 			 
-			 if((conditions.contains("=") || conditions.contains(">")) && (!filter.equalsIgnoreCase("material"))) {
-			
-			     hql += filter + " From Taps" + conditions;
-			 }   
+		
 			 
-			 else if((conditions.contains("=") || conditions.contains(">")) && filter.equalsIgnoreCase("material") ) {
-			    	
-				
-				 hql += "m.material_name " + "From Taps t Inner Join t.prod_materials m" + conditions;
-			 
+			 if((conditions.contains("=") || conditions.contains(">")) && !conditions.contains("Like") && !filter.equalsIgnoreCase("prod_materials")) {
+					
+			     hql += filter + " From Taps p" + conditions;
 			 }
-			 			 
-			 else if((!conditions.contains("=") || !conditions.contains(">")) && filter.equalsIgnoreCase("material") ) {
-			    	
-				
-				 hql += "m.material_name " + "From Taps t Inner Join t.prod_materials m";
-			 
-			 }
-			 			 
-			 else {
-				 
-				 hql += filter + " From Taps";
+			     
+			 else if((conditions.contains("=") || conditions.contains(">")) && filter.equalsIgnoreCase("prod_materials")) {
+						
+				 hql += "m.material_name" + " From Taps p Inner Join p.prod_materials m" + conditions;
 			 } 
+			 
+			 else if(conditions.contains("Like") && !filter.equalsIgnoreCase("prod_materials")) {
+				 
+				 hql += filter + " From Taps p Inner Join p.prod_materials m" + conditions;
+			 }
+			
+			 else {
+				 hql += filter + " From Taps";
+			 }
+			 
 	 		  
 			 
 			try { 					
@@ -490,7 +476,7 @@ public class TapsService  {
 			   
 			   ArrayList<String> newOptions = new ArrayList<>();
 			   
-			   if (filter.equalsIgnoreCase("material")) {
+			   if (filter.equalsIgnoreCase("prod_materials")) {
 				   				   
 				   ArrayList<String> updatedOptions = new ArrayList<>(listFiltersOptions);
 				   
@@ -513,7 +499,7 @@ public class TapsService  {
 			
 			   filterSpec.setName(this.getFilterName(filter));
 			   
-			   if (filter.equalsIgnoreCase("material")) {
+			   if (filter.equalsIgnoreCase("prod_materials")) {
 				   
 				   filterSpec.setOptions(newOptions);				   
 			   } else {			   
@@ -552,11 +538,11 @@ public class TapsService  {
 		
 		switch(filterName)  {
 		
-		case "material":	
+		case "prod_materials":	
 			name = "Material";
 			break;
 		
-		case "type_tap":	
+		case "tool_type":	
 			name = "Type Tap";
 			break;
 

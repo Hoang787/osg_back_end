@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.OneToOne;
 
 @Entity
@@ -18,7 +19,7 @@ public class Indexables extends Products {
     
     private String usable_length;
     
-    private String peripheral_cutting_edge;
+    private String number_cutting_edge;
 	  
     private String functional_length;
     
@@ -71,7 +72,7 @@ public class Indexables extends Products {
 		this.cutting_diameter = cutting_diameter;
 		this.shank_diameter = shank_diameter;
 		this.usable_length = usable_length;
-		this.peripheral_cutting_edge = peripheral_cutting_edge;
+		this.number_cutting_edge = peripheral_cutting_edge;
 		this.functional_length = functional_length;
 		this.head_length = head_length;
 		this.full_cutting_length = full_cutting_length;
@@ -131,16 +132,16 @@ public class Indexables extends Products {
 
 
 
-
-	public String getPeripheral_cutting_edge() {
-		return peripheral_cutting_edge;
+   
+	public String getNumber_cutting_edge() {
+		return number_cutting_edge;
 	}
 
 
 
 
-	public void setPeripheral_cutting_edge(String peripheral_cutting_edge) {
-		this.peripheral_cutting_edge = peripheral_cutting_edge;
+	public void setNumber_cutting_edge(String number_cutting_edge) {
+		this.number_cutting_edge = number_cutting_edge;
 	}
 
 

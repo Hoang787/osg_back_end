@@ -77,7 +77,7 @@ public class Cutting_Speeds {
 	
 
 	@OneToOne(fetch = FetchType.LAZY)
-	@JoinColumn(name = "product_tap")
+	@JoinColumn(name = "product_tap", referencedColumnName = "sku", unique = true)
 	@JsonIgnore
 	private Taps productTap;
 	

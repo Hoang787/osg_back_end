@@ -1,5 +1,7 @@
 package webshop.repositories;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -27,12 +29,11 @@ public class DrillsSpecifications {
 
 	            if (!filterDto.getCategory().equalsIgnoreCase("Product")) {
 	            	
-	              /*  predicates.add(criteriaBuilder.equal(criteriaBuilder.lower(root.get("family")), filterDto.getCategory().toLowerCase())); */
+	            	 predicates.add(criteriaBuilder.equal(criteriaBuilder.lower(root.get("webshop_show_stores")), "All".toLowerCase()));
 	                
-	                Join<Images, Drills> drillsJoinImages = root.join("prod_images", JoinType.INNER);
+	                Join<Drills, Images > drillsJoinImages = root.join("prod_images", JoinType.INNER);
 	                
-	                predicates.add(criteriaBuilder.isNotNull(drillsJoinImages.get("productDrill")));
-	              
+	               	              
 	                for(Filter_Selected fi : filterDto.getFilters_Selected()) {
 		            	
 		            	   System.out.println(fi.getName());
@@ -64,12 +65,11 @@ public class DrillsSpecifications {
 		                	System.out.println(fi.getFilterSelected().size());
 			            	   
 			            	for(String opt : fi.getFilterSelected()) {	 
-			            		   
-			            		   System.out.println(opt);
-			            		   System.out.println(criteriaBuilder.lower(root.get("usable_length")));
-			            		   
-			            		  		            		   	            		  
-			                  predicates.add(criteriaBuilder.greaterThanOrEqualTo(root.get("usable_length").as(Double.class), Double.parseDouble(opt)));	            		            		
+			            		
+			            		 BigDecimal value = new BigDecimal(opt.trim().replace(",", "."))
+			            		            .setScale(2, RoundingMode.DOWN);
+			            		   			            			  		            		   	            		  
+			                     predicates.add(criteriaBuilder.greaterThanOrEqualTo(root.get("usable_length").as(BigDecimal.class), value));	            		            		
 			               }	            
 			            } 
 		            } 
@@ -86,20 +86,19 @@ public class DrillsSpecifications {
 		                	   predicates.add(criteriaBuilder.like(root.get("sku"), opt + "%"));	       
 			                   predicates.add(criteriaBuilder.like(root.get("name"), opt + "%"));
 			            	  
-			            	  }
 			              }
-		          	  		            	
-				        }
+			          }		          	  		            	
+				  }
 			               
 			               
-			            if(!filterDto.getCategory().equalsIgnoreCase("Product")) {
+			      if(!filterDto.getCategory().equalsIgnoreCase("Product")) {
 			               
 			              return criteriaBuilder.and(predicates.toArray(new Predicate[0]));
 			              
-			            } else {
+			      } else {
 			            	
 			              return criteriaBuilder.or(predicates.toArray(new Predicate[0]));
-			            }
+			      }
 	        };
 	    }
 

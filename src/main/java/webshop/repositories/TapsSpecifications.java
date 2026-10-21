@@ -32,8 +32,7 @@ public class TapsSpecifications {
 
 	            if (!filterDto.getCategory().equalsIgnoreCase("Product")) {
 	            	
-	                predicates.add(criteriaBuilder.equal(criteriaBuilder.lower(root.get("family")), filterDto.getCategory().toLowerCase()));
-	            	               
+	                predicates.add(criteriaBuilder.equal(criteriaBuilder.lower(root.get("webshop_show_stores")), "All".toLowerCase()));               
 	                	
 	                   for(Filter_Selected fi : filterDto.getFilters_Selected()) {
 		            	
@@ -60,10 +59,7 @@ public class TapsSpecifications {
 		            	     }	            
 		                   }   
 		                   		            	   
-		              } 
-	                   
-	                   predicates.add(criteriaBuilder.equal(root.get("w_store"), "1"));
-	                /*   predicates.add(criteriaBuilder.equal(root.get("webshop_show_stores"), "1")); */
+		              } 	                   	                  
 	            }
 	            
 	            

@@ -91,7 +91,7 @@ public class GaugesService {
 				
 			 try { 
 				 
-			    String hql = "SELECT p.sku, p.name, p.features, p.compiere_product_id, p.stock, p.prod_images, p.prod_materials FROM Gauges p order by p.rankingByEdp asc";
+			    String hql = "SELECT p.sku, p.name, p.features, p.compiere_product_id, p.stock, p.prod_images, p.prod_materials FROM Gauges p where p.webshop_show_stores = 'All'";
 				TypedQuery<ProductDTO> query = sessionQuery.createQuery(hql, ProductDTO.class);
 				query.setFirstResult(0);
 				query.setMaxResults(100);
@@ -190,7 +190,7 @@ public class GaugesService {
 						
 						gaugesDetails.setStock(stockData.getStock().get(0).getStock_qty());
 						  	     
-			     return this.gaugesRepository.getProductBySku(sku);			   
+			     return gaugesDetails;			   
 			} 
 			
 			
@@ -208,7 +208,7 @@ public class GaugesService {
 			     int id = 0;
 			     String paramQuery;
 				
-				List<String> gaugesFilters = new ArrayList<>(Arrays.asList( "geometry", "gauge_size", "gauge_pitch", "thread_length" ));
+				List<String> gaugesFilters = new ArrayList<>(Arrays.asList( "geometry", "gauge_size", "gauge_pitch" ));
 				
 				
 				
@@ -217,6 +217,9 @@ public class GaugesService {
 				
 				 
 				listSelected = listSelected.stream().filter(filt -> filt.getFilterSelected().size() != 0).collect(Collectors.toList());
+				
+				
+				if(listSelected.size() > 0) {
 					
 				 for(int i = 0; i < listSelected.size(); i++) {
 					 
@@ -234,14 +237,13 @@ public class GaugesService {
 						    index = i;
 						    index++;
 						    
-						    if(index < listSelected.size()) {
-						    	conditions += " and ";
-						    }
-				    	  
-				    } 
-				    
+						    conditions += " and ";
+				      }						    
+				    } 		 
+				  } 
+					
+				 conditions += "webshop_show_stores = 'All'";
 				 
-				 }
 				 
 				 
 				 for(String filter : gaugesFilters) { 
@@ -308,7 +310,7 @@ public class GaugesService {
 				switch(filterName)  {
 				
 				case "geometry":	
-					name = "specification";
+					name = "Specification";
 					break;
 
 				case "gauge_size":
@@ -319,11 +321,7 @@ public class GaugesService {
 					name = "Gauge Pitch";
 					break;
 
-				case "thread_length":
-					name = "Thread Length (THLGTH)";
-					break; 
-					
-					
+								
 				default: 
 					name = null;
 				}	
@@ -348,49 +346,9 @@ public class GaugesService {
 			  		
 				 Specification<Gauges> specifications = GaugesSpecifications.getSpecification(listFiltersSelected);
 				
-				 Sort sort = null;
+				 Sort sort = Sort.by("rankingByEdp").ascending();
 				 
-				 List<Filter_Selected> filtersMaterial = new ArrayList<>();
-				 filtersMaterial = listFiltersSelected.getFilters_Selected().stream().filter(fi -> fi.getName().equalsIgnoreCase("prod_materials")).map(fi -> new Filter_Selected(fi.getName(), fi.getFilterSelected())).collect(Collectors.toList());
-				 
-		         if(filtersMaterial.size() > 0) {
-		        	 
-		          for(Filter_Selected fi : filtersMaterial) {     
-		        	          	  
-		        	 if(fi.getFilterSelected().size() > 0) {
-		        	         	  
-		        	 for(String opt : fi.getFilterSelected()) {
-		        		  
-		        		  
-		        		  if(opt.equalsIgnoreCase("material_1")) {       			  
-		        			 sort = sort.and(Sort.by("rankingByp").ascending().and(Sort.by("rankingByEdp").ascending()));
-		        		  }
-		        		  if(opt.equalsIgnoreCase("material_2")) {       			  
-		         			 sort = sort.and(Sort.by("rankingBym").ascending().and(Sort.by("rankingByEdp").ascending()));
-		         		  }
-		        		  if(opt.equalsIgnoreCase("material_3")) {       			  
-		         			 sort = sort.and(Sort.by("rankingByk").ascending().and(Sort.by("rankingByEdp").ascending()));
-		         		  }
-		        		  if(opt.equalsIgnoreCase("material_4")) {       			  
-		         			 sort = sort.and(Sort.by("rankingByn").ascending().and(Sort.by("rankingByEdp").ascending()));
-		         		  }
-		        		  if(opt.equalsIgnoreCase("material_5")) {       			  
-		         			 sort = sort.and(Sort.by("rankingBys").ascending().and(Sort.by("rankingByEdp").ascending()));
-		         		  }
-		        		  if(opt.equalsIgnoreCase("material_6")) {       			  
-		         			 sort = sort.and(Sort.by("rankingByh").ascending().and(Sort.by("rankingByEdp").ascending()));
-		         		  }
-		        		  
-		        		}
-		        		  	        	  
-		            } 
-		          }
-		          
-		         } else {
-		        	 sort = Sort.by("rankingByEdp").ascending();    
-		         }  
-		            
-				 
+					          		       				 
 				 Pageable pageable = PageRequest.of(listFiltersSelected.getCurrentPage(), listFiltersSelected.getSize(), sort);
 				
 				 products = gaugesRepository.findAll(specifications, pageable).getContent();
@@ -451,7 +409,8 @@ public class GaugesService {
 				    
 				    
 				    	if (listFiltersSelected.getCategory() != null) {
-			                predicates.add(builder.equal(builder.lower(gaugesRoot.get("family")), listFiltersSelected.getCategory().toLowerCase()));	            
+			                predicates.add(builder.equal(builder.lower(gaugesRoot.get("family")), listFiltersSelected.getCategory().toLowerCase()));
+			                predicates.add(builder.equal(builder.lower(gaugesRoot.get("webshop_show_stores")), "All".toLowerCase()));
 			            }
 			            
 			               for(Filter_Selected fi : listFiltersSelected.getFilters_Selected()) {

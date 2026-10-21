@@ -2,6 +2,7 @@ package webshop.models;
 
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.OneToOne;
 
 
@@ -22,11 +23,11 @@ public class Reamers extends Products  {
 	
 	private String shank_diameter;
 	
-    private String thread_chamfer_length;
+    private String chamfer_length;
     
     private String depth_cut_maximum;
     
-    private String peripheral_cutting_edge;
+    private String number_cutting_edge;
     
     private String a_brand;
     
@@ -58,9 +59,9 @@ public class Reamers extends Products  {
 		this.tool_material = tool_material;
 		this.coating = coating;
 		this.shank_diameter = shank_diameter;
-		this.thread_chamfer_length = thread_chamfer_length;
+		this.chamfer_length = thread_chamfer_length;
 		this.depth_cut_maximum = depth_cut_maximum;
-		this.peripheral_cutting_edge = peripheral_cutting_edge;
+		this.number_cutting_edge = peripheral_cutting_edge;
 		this.a_brand = a_brand;
 		this.prod_images = prod_images;
 		this.prod_materials = prod_materials;
@@ -153,16 +154,15 @@ public class Reamers extends Products  {
 
 
 
-
-	public String getThread_chamfer_length() {
-		return thread_chamfer_length;
+	public String getChamfer_length() {
+		return chamfer_length;
 	}
 
 
 
 
-	public void setThread_chamfer_length(String thread_chamfer_length) {
-		this.thread_chamfer_length = thread_chamfer_length;
+	public void setChamfer_length(String chamfer_length) {
+		this.chamfer_length = chamfer_length;
 	}
 
 
@@ -182,15 +182,15 @@ public class Reamers extends Products  {
 
 
 
-	public String getPeripheral_cutting_edge() {
-		return peripheral_cutting_edge;
+	public String getNumber_cutting_edge() {
+		return number_cutting_edge;
 	}
 
 
 
 
-	public void setPeripheral_cutting_edge(String peripheral_cutting_edge) {
-		this.peripheral_cutting_edge = peripheral_cutting_edge;
+	public void setNumber_cutting_edge(String number_cutting_edge) {
+		this.number_cutting_edge = number_cutting_edge;
 	}
 
 

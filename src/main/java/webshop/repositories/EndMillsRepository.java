@@ -24,7 +24,7 @@ public interface EndMillsRepository extends JpaRepository<Mills, String>, Paging
 	 Mills getProductBySku(@Param("sku") String sku);
 	 
 	 
-	 @Query("Select count(*) from Mills")
+	 @Query("Select count(*) from Mills p Where p.webshop_show_stores = 'All' order by p.rankingByEdp asc")
 	 int getCountProductByCateg();
 	 
 }

@@ -23,7 +23,7 @@ public class IndexablesSpecifications {
 
 	            if (!filterDto.getCategory().equalsIgnoreCase("Product")) {
 	            	
-	                predicates.add(criteriaBuilder.equal(criteriaBuilder.lower(root.get("family")), filterDto.getCategory().toLowerCase()));
+	            	predicates.add(criteriaBuilder.equal(criteriaBuilder.lower(root.get("webshop_show_stores")), "All".toLowerCase()));
 	            
 	                for(Filter_Selected fi : filterDto.getFilters_Selected()) {
 		            	
@@ -48,6 +48,7 @@ public class IndexablesSpecifications {
 	            };
 	            
 	            if (filterDto.getCategory().equalsIgnoreCase("Product")) {
+	            	
 	            	
 		              for(Filter_Selected fi : filterDto.getFilters_Selected()) {
 		            	  

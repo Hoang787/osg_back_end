@@ -69,10 +69,10 @@ public class FilterCategService {
 	    
 	     if (filter.equalsIgnoreCase("Material")) {
 			  
-			  hql = "Select Distinct m." + paramQuery +  " From " + categ + " t Inner Join t.prod_materials m";
+			  hql = "Select Distinct m." + paramQuery +  " From " + categ + " t Inner Join t.prod_materials m" + " where t.webshop_show_stores = 'All'";
 		  } else {
 		  
-		      hql = "Select Distinct " + paramQuery + " From " + categ;				 
+		      hql = "Select Distinct " + paramQuery + " From " + categ + " where webshop_show_stores = 'All'";				 
 		  }
 			    
 		try {	
@@ -178,7 +178,7 @@ public class FilterCategService {
 		 
 		 else if(category.equalsIgnoreCase("Reamers") ) {
 			 
-			 listFilters = new ArrayList<>(Arrays.asList( "Material", "Tool Material", "Cutting Diameter (DC)", "Thread Chamfer Length (THCHL)", "Number Of Cutting Edge (ZEFP)", "Shank Diameter (DCON)"));
+			 listFilters = new ArrayList<>(Arrays.asList( "Material", "Tool Material", "Cutting Diameter (DC)", "Chamfer Length (TCL)", "Number Of Cutting Edge (ZEFP)", "Shank Diameter (DCON)"));
 		 } 
 		 
 		 else if(category.equalsIgnoreCase("Indexables") ) {
@@ -188,7 +188,7 @@ public class FilterCategService {
 		 
          else if(category.equalsIgnoreCase("Gauges") ) {
 			 
-			 listFilters = new ArrayList<>(Arrays.asList( "Specification", "Gauge Thread Size", "Gauge Pitch", "Thread Length (THLGTH)"));
+			 listFilters = new ArrayList<>(Arrays.asList( "Specification", "Gauge Thread Size", "Gauge Pitch" ));
 		 }
 		 
 		 else {
@@ -369,7 +369,7 @@ public class FilterCategService {
 					 break;  
 
 				 case "Number Of Cutting Edge (ZEFP)":	
-					 paramQuery = "peripheral_cutting_edge";
+					 paramQuery = "number_cutting_edge";
 					 break;
 
 				 case "Functional Length (LF)":
@@ -385,7 +385,7 @@ public class FilterCategService {
 					 break; 
 						
 				 case "Geometry":	
-					paramQuery = "geometry";
+					paramQuery = "spec";
 					break;
 
 						
@@ -409,12 +409,12 @@ public class FilterCategService {
 							 paramQuery = "cutting_diameter";
 							 break; 
 
-						 case "Thread Chamfer Length (THCHL)":	
-							 paramQuery = "thread_chamfer_length";
+						 case "Chamfer Length (TCL)":	
+							 paramQuery = "chamfer_length";
 							 break;
 
 						 case "Number Of Cutting Edge (ZEFP)":
-							 paramQuery = "peripheral_cutting_edge";
+							 paramQuery = "number_cutting_edge";
 							 break; 
 								
 
@@ -455,7 +455,7 @@ public class FilterCategService {
 						 break;  
 
 					 case "Number Of Cutting Edge (ZEFP)":	
-						 paramQuery = "peripheral_cutting_edge";
+						 paramQuery = "number_cutting_edge";
 						 break;
 						 
 					 case "Shank Diameter (DCON)":
@@ -486,12 +486,7 @@ public class FilterCategService {
 						 paramQuery = "gauge_pitch";
 						 break;
 
-							
-					 case "Thread Length (THLGTH)":
-						 paramQuery = "thread_length";
-						 break;  
-
-							
+																	
 					 default: 
 						paramQuery = null;
 				     }

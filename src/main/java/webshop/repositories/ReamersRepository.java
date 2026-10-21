@@ -26,7 +26,7 @@ public interface ReamersRepository extends JpaRepository<Reamers, String>, Pagin
 	 Reamers getProductBySku(@Param("sku") String sku);
 	 
 	 
-	 @Query("Select count(*) from Reamers")
+	 @Query("Select count(*) from Reamers p where p.webshop_show_stores = 'All' order by p.rankingByEdp asc")
 	 int getCountProductByCateg();
 
 }

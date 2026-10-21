@@ -1,5 +1,7 @@
 package webshop.services;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.text.DecimalFormat;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -91,7 +93,7 @@ public class DrillsService {
 			
 		 try { 
 			 
-		    String hql = "SELECT p.sku, p.name, p.features, p.compiere_product_id, p.stock, p.prod_images, p.prod_materials FROM Drills p where w_store = '1' order by p.rankingByEdp asc";
+		    String hql = "SELECT p.sku, p.name, p.features, p.compiere_product_id, p.stock, p.prod_images, p.prod_materials FROM Drills p where p.webshop_show_stores = 'All' order by p.rankingByEdp asc";
 			TypedQuery<ProductDTO> query = sessionQuery.createQuery(hql, ProductDTO.class);
 			query.setFirstResult(0);
 			query.setMaxResults(100);
@@ -143,8 +145,7 @@ public class DrillsService {
 				   sessionQuery.close();
 				}
 		  }
-		
-		 
+				 
 		 return productsByCategory;
 			
 		}
@@ -163,8 +164,8 @@ public class DrillsService {
 		     int id = 0;
 		     String paramQuery;
 			
-			List<String> drillsFilters = new ArrayList<>(Arrays.asList( "material", "internal_coolant_ic", "tool_material" , "cutting_diameter",  
-		              "shank_diameter", "geometry", "point_angle", "hole_depth" ));
+			List<String> drillsFilters = new ArrayList<>(Arrays.asList( "prod_materials", "internal_coolant_ic", "tool_material" , "cutting_diameter",  
+		              "shank_diameter", "geometry", "point_angle", "hole_depth"));
 			
 			
 			String hql = "Select Distinct ";	
@@ -172,49 +173,55 @@ public class DrillsService {
 			
 			 
 			listSelected = listSelected.stream().filter(filt -> filt.getFilterSelected().size() != 0).collect(Collectors.toList());
-				
+			
+			if(listSelected.size() > 0) {
+			
 			 for(int i = 0; i < listSelected.size(); i++) {
 				 
 			    if(drillsFilters.indexOf(listSelected.get(i).getName()) != -1 && listSelected.get(i).getFilterSelected().size() > 0) {
 			    			    
 			    	int index = drillsFilters.indexOf(listSelected.get(i).getName());
 			    	
-			    	drillsFilters.remove(index);
+			    
+			    	  drillsFilters.remove(index);
 			    	
-			    	
-			    	  if(listSelected.get(i).getName().equalsIgnoreCase("hole_depth")) {
-			    		  
+			    
+			    	if(listSelected.get(i).getName().equalsIgnoreCase("prod_materials")) {
 			    		
-			    		  
-			    		conditions += "cast(usable_length as double)";
-						conditions += " >= ";
-						    
-						conditions +=  listSelected.get(i).getFilterSelected().get(0);
-						index = i;
-						index++;
-						    
-						if(index < listSelected.size()) {
-						    conditions += " and ";
-						}
-			    	  }
-			    	   
-			    	  else {
-			    		  
+		    		    conditions += "material_name";
+					    conditions += " Like ";
+					    
+					    conditions += "'%" + listSelected.get(i).getFilterSelected().get(0) + "%'";
+					   	    			
+		    		} 
+                    else if (listSelected.get(i).getName().equalsIgnoreCase("hole_depth")) {
+		    			
+		    			conditions += "cast(usable_length as BigDecimal) >= ";
+					    
+					    
+					    String holeDepthFromFilter = listSelected.get(i).getFilterSelected().get(0);
+					    BigDecimal holeDepth = new BigDecimal(holeDepthFromFilter.trim().replace(",", "."))
+					            .setScale(2, RoundingMode.DOWN);
+					    
+					    conditions += holeDepth.toPlainString();
+		    		}
+			    	else {
+			    	
 			    	    conditions += listSelected.get(i).getName();
 					    conditions += " = ";
 					    
-					    conditions += "'" + listSelected.get(i).getFilterSelected().get(0) + "'";
-					    index = i;
-					    index++;
+					    conditions += "'" + listSelected.get(i).getFilterSelected().get(0) + "'";					   
+		    		}
+			    	
+			    	 index = i;
+					 index++;
 					    
-					    if(index < listSelected.size()) {
-					    	conditions += " and ";
-					    }
-			    	  }
-			    } 
-			    
-			 
-			 }
+					 conditions += " and ";	
+				  }
+				} 
+			}
+					
+				 conditions += "webshop_show_stores = 'All'";
 			 
 			 
 			 for(String filter : drillsFilters) { 
@@ -226,29 +233,25 @@ public class DrillsService {
 				 Filter_Specs filterSpec = new Filter_Specs();
 				 id++;
 				 			 
-				 if((conditions.contains("=") || conditions.contains(">")) && (!filter.equalsIgnoreCase("material"))) {
+			
+				 if((conditions.contains("=") || conditions.contains(">")) && !conditions.contains("Like") && !filter.equalsIgnoreCase("prod_materials")) {
 						
-				     hql += filter + " From Drills" + conditions;
-				 }   
-				 
-				 else if((conditions.contains("=") || conditions.contains(">")) && filter.equalsIgnoreCase("material") ) {
-				    	
-					
-					 hql += "m.material_name " + "From Drills t Inner Join t.prod_materials m" + conditions;
-				 
+				     hql += filter + " From Drills p" + conditions;
 				 }
-				 			 
-				 else if((!conditions.contains("=") || !conditions.contains(">")) && filter.equalsIgnoreCase("material") ) {
-				    	
-					
-					 hql += "m.material_name " + "From Drills t Inner Join t.prod_materials m";
-				 
-				 }
-				 			 
-				 else {
-					 
-					 hql += filter + " From Drills";
+				     
+				 else if((conditions.contains("=") || conditions.contains(">")) && filter.equalsIgnoreCase("prod_materials")) {
+							
+					 hql += "m.material_name" + " From Drills p Inner Join p.prod_materials m" + conditions;
 				 } 
+				 
+				 else if(conditions.contains("Like") && !filter.equalsIgnoreCase("prod_materials")) {
+					 
+					 hql += filter + " From Drills p Inner Join p.prod_materials m" + conditions;
+				 }
+				
+				 else {
+					 hql += filter + " From Drills";
+				 }
 		 		  
 				 
 				try { 	
@@ -261,7 +264,7 @@ public class DrillsService {
 				   
 				   ArrayList<String> newOptions = new ArrayList<>();
 				   
-				   if (filter.equalsIgnoreCase("material")) {
+				   if (filter.equalsIgnoreCase("prod_materials")) {
 					   				   
 					   ArrayList<String> updatedOptions = new ArrayList<>(listFiltersOptions);
 					   
@@ -284,7 +287,7 @@ public class DrillsService {
 				
 				   filterSpec.setName(this.getFilterName(filter));
 				   
-				   if (filter.equalsIgnoreCase("material")) {
+				   if (filter.equalsIgnoreCase("prod_materials")) {
 					   
 					   filterSpec.setOptions(newOptions);				   
 				   } else {			   
@@ -322,7 +325,7 @@ public class DrillsService {
 			
 			switch(filterName)  {
 			
-			case "material":	
+			case "prod_materials":	
 				name = "Material";
 				break;
 			
@@ -425,54 +428,52 @@ public class DrillsService {
 		  		
 			 Specification<Drills> specifications = DrillsSpecifications.getSpecification(listFiltersSelected);
 			
-	         Sort sort = null;
+			 Sort sort = Sort.by("rankingByEdp").ascending();
 			 
-			 List<Filter_Selected> filtersMaterial = new ArrayList<>();
-			 filtersMaterial = listFiltersSelected.getFilters_Selected().stream().filter(fi -> fi.getName().equalsIgnoreCase("prod_materials")).map(fi -> new Filter_Selected(fi.getName(), fi.getFilterSelected())).collect(Collectors.toList());
+	         Filter_Selected filtersMaterial = new Filter_Selected();
+			 filtersMaterial = listFiltersSelected.getFilters_Selected().stream().filter(fi -> fi.getName().equalsIgnoreCase("prod_materials")).findFirst().orElse(null);
 			 
-	         if(filtersMaterial.size() > 0) {
+	         
+	         if(filtersMaterial != null) {
 	        	 
-	          for(Filter_Selected fi : filtersMaterial) {     
-	        	          	  
-	        	 if(fi.getFilterSelected().size() > 0) {
+	        	 if(filtersMaterial.getFilterSelected().size() > 0) {
 	        	         	  
-	        	 for(String opt : fi.getFilterSelected()) {
+	        	 for(String opt : filtersMaterial.getFilterSelected()) {
 	        		  
 	        		  
 	        		  if(opt.equalsIgnoreCase("material_1")) {       			  
-	        			 sort = Sort.by("rankingByp").ascending().and(Sort.by("rankingByEdp").ascending());
+	        			 sort = Sort.by("rankingByp").ascending();
 	        		  }
 	        		  if(opt.equalsIgnoreCase("material_2")) {       			  
-	         			 sort = Sort.by("rankingBym").ascending().and(Sort.by("rankingByEdp").ascending());
+	         			 sort = Sort.by("rankingBym").ascending();
 	         		  }
 	        		  if(opt.equalsIgnoreCase("material_3")) {       			  
-	         			 sort = Sort.by("rankingByk").ascending().and(Sort.by("rankingByEdp").ascending());
+	         			 sort = Sort.by("rankingByk").ascending();
 	         		  }
 	        		  if(opt.equalsIgnoreCase("material_4")) {       			  
-	         			 sort = Sort.by("rankingByn").ascending().and(Sort.by("rankingByEdp").ascending());
+	         			 sort = Sort.by("rankingByn").ascending();
 	         		  }
 	        		  if(opt.equalsIgnoreCase("material_5")) {       			  
-	         			 sort = Sort.by("rankingBys").ascending().and(Sort.by("rankingByEdp").ascending());
+	         			 sort = Sort.by("rankingBys").ascending();
 	         		  }
 	        		  if(opt.equalsIgnoreCase("material_6")) {       			  
-	         			 sort = Sort.by("rankingByh").ascending().and(Sort.by("rankingByEdp").ascending());
+	         			 sort = Sort.by("rankingByh").ascending();
 	         		  }
 	        		  
 	        		}
 	        		  	        	  
-	            }
-	          }
-	          
-	         } else {
-	        	 sort = Sort.by("rankingByEdp").ascending();    
-	         }  
+	            }          
+	         }   
+	           
+	         System.out.println(sort);
 	            
 			 
 			 Pageable pageable = PageRequest.of(listFiltersSelected.getCurrentPage(), listFiltersSelected.getSize(), sort);
 			
-			 products = drillsRepository.findAll(specifications, pageable).getContent();
-			 productsDTO = products.stream().map(pr -> new ProductDTO(pr.getSku(), pr.getName(), pr.getFeatures(),  pr.getCompiere_product_id(), pr.getStock(), pr.getProd_images(), pr.getProd_materials())).collect(Collectors.toList());
-			 
+			   products = drillsRepository.findAll(specifications, pageable).getContent();
+			   productsDTO = products.stream().map(pr -> new ProductDTO(pr.getSku(), pr.getName(), pr.getFeatures(),  pr.getCompiere_product_id(), pr.getStock(), pr.getProd_images(), pr.getProd_materials())).collect(Collectors.toList());
+			  
+						 			 
 			 this.compiereProdId.clear();			 
 			 
 			 for(ProductDTO prod : productsDTO) {
@@ -528,7 +529,8 @@ public class DrillsService {
 			    
 			    
 			    	if (listFiltersSelected.getCategory() != null) {
-		                predicates.add(builder.equal(builder.lower(drillsRoot.get("family")), listFiltersSelected.getCategory().toLowerCase()));	            
+		                predicates.add(builder.equal(builder.lower(drillsRoot.get("family")), listFiltersSelected.getCategory().toLowerCase()));	
+		                predicates.add(builder.equal(builder.lower(drillsRoot.get("webshop_show_stores")), "All".toLowerCase()));
 		            }
 		            
 		               for(Filter_Selected fi : listFiltersSelected.getFilters_Selected()) {
@@ -555,15 +557,13 @@ public class DrillsService {
 		                   if(fi.getName().equalsIgnoreCase("hole_depth") &&  fi.getFilterSelected().size() > 0) {
 			            	   
 				            	for(String opt : fi.getFilterSelected()) {	 
-				            		   
-				            		   System.out.println(opt);
-				            		   System.out.println(builder.lower(drillsRoot.get("usable_length")));
-				            		   
-				            		  		            		   	            		  
-				            	   predicates.add(builder.greaterThanOrEqualTo(drillsRoot.get("usable_length").as(Double.class), Double.parseDouble(opt)));	            		            		
+				            		
+				            		 BigDecimal value = new BigDecimal(opt.trim().replace(",", "."))
+				            		            .setScale(2, RoundingMode.DOWN);
+				            		   			            		  		            		   	            		  
+				            	   predicates.add(builder.greaterThanOrEqualTo(drillsRoot.get("usable_length").as(BigDecimal.class), value));	            		            		
 				               }	            
-				            } 
-		            	   
+				            } 		            	   
 		            } 
 		              
 		               criteriaQuery.select(builder.count(drillsRoot)).where(builder.and(predicates.toArray(new Predicate[0])));

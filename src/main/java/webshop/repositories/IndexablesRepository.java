@@ -26,7 +26,7 @@ public interface IndexablesRepository extends JpaRepository<Indexables, String>,
 	 Indexables getProductBySku(@Param("sku") String sku);
 	 
 	 
-	 @Query("Select count(*) from Indexables")
+	 @Query("Select count(*) from Indexables p where p.webshop_show_stores = 'All' order by p.rankingByEdp asc")
 	 int getCountProductByCateg();
 
 }

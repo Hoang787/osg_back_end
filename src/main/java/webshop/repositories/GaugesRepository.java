@@ -25,7 +25,7 @@ public interface GaugesRepository extends JpaRepository<Gauges, String>, PagingA
 	 @Query("Select p from Gauges p where p.sku = :sku")
 	 Gauges getProductBySku(@Param("sku") String sku);
 	 
-	 @Query("Select count(*) from Gauges")
+	 @Query("Select count(*) from Gauges p where p.webshop_show_stores = 'All' order by p.rankingByEdp asc")
 	 int getCountProductByCateg();
 
 }

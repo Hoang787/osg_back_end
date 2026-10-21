@@ -84,7 +84,7 @@ public class SanitizeFilters {
 		    	  
 		    	  ArrayList<String> listOptions = new ArrayList<>();
 		    	  
-				  filter.setName("type_tap");
+				  filter.setName("tool_type");
 				  
 				  
 				  for (String opt : filter.getFilterSelected()) {
@@ -107,7 +107,7 @@ public class SanitizeFilters {
 				      
 					  if(opt.trim().equalsIgnoreCase("Blind Hole")) {
 						  opt = "Blind";
-					  } else if (opt.trim().equalsIgnoreCase("Through And Blined Hole")) {
+					  } else if (opt.trim().equalsIgnoreCase("Through And Blind")) {
 						  opt = "Both";
 					  } else {
 						  opt = "Through";
@@ -127,14 +127,13 @@ public class SanitizeFilters {
 				  ArrayList<String> listOptions = new ArrayList<>();
 				  
 				  filter.setName("thread_type");
-				  
-				  
+				  				 
 				  for (String opt : filter.getFilterSelected()) {
 					  
 				      listOptions.add(opt.trim());
 				  }
 				  
-				      filter.setFilterSelected(listOptions);
+				  filter.setFilterSelected(listOptions);
 		      };
 		     
 		     
@@ -149,7 +148,7 @@ public class SanitizeFilters {
                   
 				  for (String opt : filter.getFilterSelected()) {
 					  
-				    listOptions.add(df.format(Double.parseDouble(opt.trim())).toString());
+				    listOptions.add(opt.trim());
 				  }
 				  
 				  filter.setFilterSelected(listOptions);
@@ -254,24 +253,13 @@ public class SanitizeFilters {
 				  
 		    	  filter.setName("shank_diameter");
 				  
-				  if(!filters.getCategory().equalsIgnoreCase("Indexables")) {
-				     
+				
 					   for (String opt : filter.getFilterSelected()) {
 					  
-				         listOptions.add(df.format(Double.parseDouble(opt.trim())).toString());
+				         listOptions.add(opt.trim());
 				       }
 				  
-				       filter.setFilterSelected(listOptions);
-				  }
-				  else {
-					  for (String opt : filter.getFilterSelected()) {
-						  
-					         listOptions.add(opt.trim());
-					       }
-					  
-					  filter.setFilterSelected(listOptions);
-				  }
-				  
+				       filter.setFilterSelected(listOptions);			  
 		     };
 		     
 		     
@@ -284,7 +272,7 @@ public class SanitizeFilters {
 				  
 				  for (String opt : filter.getFilterSelected()) {
 					  
-				    listOptions.add(df.format(Double.parseDouble(opt.trim())).toString());
+				    listOptions.add(opt.trim());
 				  }
 				  
 				  filter.setFilterSelected(listOptions);
@@ -347,7 +335,7 @@ public class SanitizeFilters {
 				  
 				  ArrayList<String> listOptions = new ArrayList<>();
 				 
-				  filter.setName("geometry");
+				  filter.setName("spec");
 				  
 				  
 				  for (String opt : filter.getFilterSelected()) {
@@ -385,17 +373,18 @@ public class SanitizeFilters {
 				  
 				  filter.setName("functional_length");
 				  
-				  
-				  for (String opt : filter.getFilterSelected()) {
+				 
 					  
-					  listOptions.add(opt);
-				  }
-				  
+					  for (String opt : filter.getFilterSelected()) {
+						  
+						  listOptions.add(opt.trim());
+					  }					  										  
+				  				
 				  filter.setFilterSelected(listOptions);
 		     };
 		     
 		     
-		     
+		  	     
 			  if(filter.getName().equalsIgnoreCase("Corner Radius (RE)")) {
 				  
 				  ArrayList<String> listOptions = new ArrayList<>();
@@ -405,7 +394,7 @@ public class SanitizeFilters {
 				  
 				  for (String opt : filter.getFilterSelected()) {
 					  
-					  listOptions.add(df.format(Double.parseDouble(opt.trim())).toString());
+					  listOptions.add(opt.trim());
 				  }
 				  
 				  filter.setFilterSelected(listOptions);
@@ -422,7 +411,23 @@ public class SanitizeFilters {
 				  
 				  for (String opt : filter.getFilterSelected()) {
 					  
-				    listOptions.add(df.format(Double.parseDouble(opt.trim())).toString());
+				    listOptions.add(opt.trim());
+				  }
+				  
+				  filter.setFilterSelected(listOptions);
+		     };
+		     
+		     
+		     if(filter.getName().equalsIgnoreCase("Chamfer Length (TCL)")) {
+		    	  
+		    	  ArrayList<String> listOptions = new ArrayList<>();
+		    	  
+				  filter.setName("chamfer_length");
+				  
+				  
+				  for (String opt : filter.getFilterSelected()) {
+					  
+				    listOptions.add(opt.trim());
 				  }
 				  
 				  filter.setFilterSelected(listOptions);
@@ -439,7 +444,7 @@ public class SanitizeFilters {
 				  
 				  for (String opt : filter.getFilterSelected()) {
 					  
-				    listOptions.add(df.format(Double.parseDouble(opt.trim())).toString());
+				    listOptions.add(opt.trim());
 				  }
 				  
 				  filter.setFilterSelected(listOptions);
@@ -455,7 +460,7 @@ public class SanitizeFilters {
 				  
 				  for (String opt : filter.getFilterSelected()) {
 					  
-				    listOptions.add(opt.trim().toString());
+				    listOptions.add(opt.trim());
 				  }
 				  
 				  filter.setFilterSelected(listOptions);
@@ -464,32 +469,32 @@ public class SanitizeFilters {
 		     
 		     
 		     
-		     if(filter.getName().equalsIgnoreCase("Number Of Cutting Edge (ZEFP)") && !filters.getCategory().equalsIgnoreCase("Indexables")) {
+		     if(filter.getName().equalsIgnoreCase("Number Of Cutting Edge (ZEFP)")) {
 		    	  
 		    	  ArrayList<String> listOptions = new ArrayList<>();
 		    	  
-				  filter.setName("peripheral_cutting_edge");
+				  filter.setName("number_cutting_edge");
 				  
 				  
 				  for (String opt : filter.getFilterSelected()) {
 					  
-				    listOptions.add(df.format(Double.parseDouble(opt.trim())).toString());
+				    listOptions.add(opt.trim());
 				  }
 				  
 				  filter.setFilterSelected(listOptions);
 		     };
 		     
 		     
-		     if(filter.getName().equalsIgnoreCase("Number Of Cutting Edge (ZEFP)") && filters.getCategory().equalsIgnoreCase("Indexables")) {
+		     if(filter.getName().equalsIgnoreCase("Number Of Cutting Edge (ZEFP)")) {
 		    	  
 		    	  ArrayList<String> listOptions = new ArrayList<>();
 		    	  
-				  filter.setName("peripheral_cutting_edge");
+				  filter.setName("number_cutting_edge");
 				  
 				  
 				  for (String opt : filter.getFilterSelected()) {
 					  
-				    listOptions.add(opt.trim().toString());
+				    listOptions.add(opt.trim());
 				  }
 				  
 				  filter.setFilterSelected(listOptions);
@@ -506,7 +511,7 @@ public class SanitizeFilters {
 				  
 				  for (String opt : filter.getFilterSelected()) {
 					  
-				    listOptions.add(df.format(Double.parseDouble(opt.trim())).toString());
+				    listOptions.add(opt.trim());
 				  }
 				  
 				  filter.setFilterSelected(listOptions);
@@ -523,7 +528,7 @@ public class SanitizeFilters {
 				  
 				  for (String opt : filter.getFilterSelected()) {
 					  
-				    listOptions.add(df.format(Double.parseDouble(opt.trim())).toString());
+				    listOptions.add(opt.trim());
 				  }
 				  
 				  filter.setFilterSelected(listOptions);
@@ -541,7 +546,7 @@ public class SanitizeFilters {
 				  
 				  for (String opt : filter.getFilterSelected()) {
 					  
-				    listOptions.add(df.format(Double.parseDouble(opt.trim())).toString());
+				    listOptions.add(opt.trim());
 				  }
 				  
 				  filter.setFilterSelected(listOptions);
@@ -557,7 +562,7 @@ public class SanitizeFilters {
 				  
 				  for (String opt : filter.getFilterSelected()) {
 					  
-				    listOptions.add(df.format(Double.parseDouble(opt.trim())).toString());
+				    listOptions.add(opt.trim());
 				  }
 				  
 				  filter.setFilterSelected(listOptions);
@@ -570,7 +575,10 @@ public class SanitizeFilters {
 				  
 				  filter.setName("cutting_direction");
 				  
-                 		
+				  for (String opt : filter.getFilterSelected()) {
+					  
+					    listOptions.add(opt.trim());
+				  }
 				  
 				  filter.setFilterSelected(listOptions);
 		     };
@@ -638,7 +646,7 @@ public class SanitizeFilters {
 				  
 				  for (String opt : filter.getFilterSelected()) {
 					  
-				      listOptions.add(df.format(Double.parseDouble(opt.trim())).toString());
+				      listOptions.add(opt.trim());
 				  }
 				  
 				  filter.setFilterSelected(listOptions);
@@ -654,7 +662,7 @@ public class SanitizeFilters {
 				  
 				  for (String opt : filter.getFilterSelected()) {
 					  
-				      listOptions.add(df.format(Double.parseDouble(opt.trim())).toString());
+				      listOptions.add(opt.trim());
 				  }
 				  
 				  filter.setFilterSelected(listOptions);

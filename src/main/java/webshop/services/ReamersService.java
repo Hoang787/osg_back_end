@@ -91,7 +91,7 @@ public class ReamersService {
 			
 		 try { 
 			 
-		    String hql = "SELECT p.sku, p.name, p.features, p.compiere_product_id, p.stock, p.prod_images, p.prod_materials FROM Reamers p order by p.rankingByEdp asc";
+		    String hql = "SELECT p.sku, p.name, p.features, p.compiere_product_id, p.stock, p.prod_images, p.prod_materials FROM Reamers p Where p.webshop_show_stores = 'All' order by p.rankingByEdp asc";
 			TypedQuery<ProductDTO> query = sessionQuery.createQuery(hql, ProductDTO.class);
 			query.setFirstResult(0);
 			query.setMaxResults(100);
@@ -210,6 +210,7 @@ public class ReamersService {
 		
 		
 
+
 		@Transactional
 		public List<Filter_Specs> getFiltersByCriterias(Filter_Selected_Categ listFiltersSelected) {
 			 
@@ -223,7 +224,7 @@ public class ReamersService {
 		     int id = 0;
 		     String paramQuery;
 			
-			List<String> reamersFilters = new ArrayList<>(Arrays.asList("material", "tool_material", "cutting_diameter", "thread_chamfer_length", "peripheral_cutting_edge", "shank_diameter"));
+			List<String> reamersFilters = new ArrayList<>(Arrays.asList("prod_materials", "tool_material", "cutting_diameter", "chamfer_length", "number_cutting_edge", "shank_diameter"));
 			
 						
 			String hql = "Select Distinct ";	
@@ -231,6 +232,8 @@ public class ReamersService {
 			
 			 
 			listSelected = listSelected.stream().filter(filt -> filt.getFilterSelected().size() != 0).collect(Collectors.toList());
+			
+			if(listSelected.size() > 0) {
 				
 			 for(int i = 0; i < listSelected.size(); i++) {
 				 
@@ -240,21 +243,34 @@ public class ReamersService {
 			    	
 			    	reamersFilters.remove(index);
 			    	
+
+			    	if(listSelected.get(i).getName().equalsIgnoreCase("prod_materials")) {
+			    		
+		    		    conditions += "m.material_name";
+					    conditions += " Like ";
+					    
+					    conditions += "'%" + listSelected.get(i).getFilterSelected().get(0) + "%'";
+					   
+		    			
+		    		} else {
+			    	
 			    	    conditions += listSelected.get(i).getName();
 					    conditions += " = ";
 					    
 					    conditions += "'" + listSelected.get(i).getFilterSelected().get(0) + "'";
-					    index = i;
-					    index++;
+					   
+		    		}
+			    	
+			    	 index = i;
+					 index++;
 					    
-					    if(index < listSelected.size()) {
-					    	conditions += " and ";
-					    }
-			    } 
-			    
-			 
+					 conditions += " and ";	
+				  }
+				} 
 			 }
-			 
+					
+				 conditions += "webshop_show_stores = 'All'";
+			
 			 
 			 for(String filter : reamersFilters) { 
 				 
@@ -265,29 +281,25 @@ public class ReamersService {
 				 Filter_Specs filterSpec = new Filter_Specs();
 				 id++;
 				 			 
-				 if((conditions.contains("=") || conditions.contains(">")) && (!filter.equalsIgnoreCase("material"))) {
+				
+				 if((conditions.contains("=") || conditions.contains(">")) && !conditions.contains("Like") && !filter.equalsIgnoreCase("prod_materials")) {
 						
-				     hql += filter + " From Reamers" + conditions;
-				 }   
-				 
-				 else if((conditions.contains("=") || conditions.contains(">")) && filter.equalsIgnoreCase("material") ) {
-				    	
-					
-					 hql += "m.material_name " + "From Reamers t Inner Join t.prod_materials m" + conditions;
-				 
+				     hql += filter + " From Reamers p" + conditions;
 				 }
-				 			 
-				 else if((!conditions.contains("=") || !conditions.contains(">")) && filter.equalsIgnoreCase("material") ) {
-				    	
-					
-					 hql += "m.material_name " + "From Reamers t Inner Join t.prod_materials m";
-				 
-				 }
-				 			 
-				 else {
-					 
-					 hql += filter + " From Reamers";
+				     
+				 else if((conditions.contains("=") || conditions.contains(">")) && filter.equalsIgnoreCase("prod_materials")) {
+							
+					 hql += "m.material_name" + " From Reamers p Inner Join p.prod_materials m" + conditions;
 				 } 
+				 
+				 else if(conditions.contains("Like") && !filter.equalsIgnoreCase("prod_materials")) {
+					 
+					 hql += filter + " From Reamers p Inner Join p.prod_materials m" + conditions;
+				 }
+				
+				 else {
+					 hql += filter + " From Reamers";
+				 }
 		 		  
 		 		  
 				 
@@ -302,7 +314,7 @@ public class ReamersService {
 				   
                    ArrayList<String> newOptions = new ArrayList<>();
 				   
-				   if (filter.equalsIgnoreCase("material")) {
+				   if (filter.equalsIgnoreCase("prod_materials")) {
 					   				   
 					   ArrayList<String> updatedOptions = new ArrayList<>(listFiltersOptions);
 					   
@@ -325,7 +337,7 @@ public class ReamersService {
 				
 				   filterSpec.setName(this.getFilterName(filter));
 				   
-                   if (filter.equalsIgnoreCase("material")) {
+                   if (filter.equalsIgnoreCase("prod_materials")) {
 					   
 					   filterSpec.setOptions(newOptions);				   
 				   } else {			   
@@ -364,7 +376,7 @@ public class ReamersService {
 			
 			switch(filterName)  {
 			
-			case "material":	
+			case "prod_materials":	
 				name = "Material";
 				break;
 			
@@ -376,11 +388,11 @@ public class ReamersService {
 				name = "Cutting Diameter (DC)";
 				break; 
 
-			case "thread_chamfer_length":	
-				name = "Thread Chamfer Length (THCHL)";
+			case "chamfer_length":	
+				name = "Chamfer Length (TCL)";
 				break;
 
-			case "peripheral_cutting_edge":
+			case "number_cutting_edge":
 				name = "Number Of Cutting Edge (ZEFP)";
 				break; 
 				
@@ -399,6 +411,7 @@ public class ReamersService {
 		
 		
 		
+		
 		@Transactional
 		public ProductByCategory getProductsByFilters(Filter_Selected_Categ listFiltersSelected) throws JsonMappingException, JsonProcessingException {
 		
@@ -408,52 +421,46 @@ public class ReamersService {
 		    ProductByCategory productsByCategory = new ProductByCategory();
 		  		
 			 Specification<Reamers> specifications = ReamersSpecifications.getSpecification(listFiltersSelected);     
-			 Sort sort = null;
+			 Sort sort = Sort.by("rankingByEdp").ascending();
 			 
-			 List<Filter_Selected> filtersMaterial = new ArrayList<>();
-			 filtersMaterial = listFiltersSelected.getFilters_Selected().stream().filter(fi -> fi.getName().equalsIgnoreCase("prod_materials")).map(fi -> new Filter_Selected(fi.getName(), fi.getFilterSelected())).collect(Collectors.toList());
+			 Filter_Selected filtersMaterial = new Filter_Selected();
+			 filtersMaterial = listFiltersSelected.getFilters_Selected().stream().filter(fi -> fi.getName().equalsIgnoreCase("prod_materials")).findFirst().orElse(null);
 
 			 
 			 
-	         if(filtersMaterial.size() > 0) {
-	        	 
-	          for(Filter_Selected fi : filtersMaterial) {     
-	        	          	  
-	        	 if(fi.getFilterSelected().size() > 0) {
+			 if(filtersMaterial != null) {
+       	          	  
+	        	 if(filtersMaterial.getFilterSelected().size() > 0) {
 	        	         	  
-	        	 for(String opt : fi.getFilterSelected()) {
+	        	 for(String opt : filtersMaterial.getFilterSelected()) {
 	        		  
 	        		  
 	        		  if(opt.equalsIgnoreCase("material_1")) {       			  
-	        			 sort = sort.and(Sort.by("rankingByp").ascending().and(Sort.by("rankingByEdp").ascending()));
+	        			 sort = sort.and(Sort.by("rankingByp"));
 	        		  }
 	        		  if(opt.equalsIgnoreCase("material_2")) {       			  
-	         			 sort = sort.and(Sort.by("rankingBym").ascending().and(Sort.by("rankingByEdp").ascending()));
+	         			 sort = sort.and(Sort.by("rankingBym"));
 	         		  }
 	        		  if(opt.equalsIgnoreCase("material_3")) {       			  
-	         			 sort = sort.and(Sort.by("rankingByk").ascending().and(Sort.by("rankingByEdp").ascending()));
+	         			 sort = sort.and(Sort.by("rankingByk"));
 	         		  }
 	        		  if(opt.equalsIgnoreCase("material_4")) {       			  
-	         			 sort = sort.and(Sort.by("rankingByn").ascending().and(Sort.by("rankingByEdp").ascending()));
+	         			 sort = sort.and(Sort.by("rankingByn"));
 	         		  }
 	        		  if(opt.equalsIgnoreCase("material_5")) {       			  
-	         			 sort = sort.and(Sort.by("rankingBys").ascending().and(Sort.by("rankingByEdp").ascending()));
+	         			 sort = sort.and(Sort.by("rankingBys"));
 	         		  }
 	        		  if(opt.equalsIgnoreCase("material_6")) {       			  
-	         			 sort = sort.and(Sort.by("rankingByh").ascending().and(Sort.by("rankingByEdp").ascending()));
+	         			 sort = sort.and(Sort.by("rankingByh"));
 	         		  }
 	        		  
 	        		}
 	        		  	        	  
 	            } 
-	          }
-	          
-	         } else {
-	        	 sort = Sort.by("rankingByEdp").ascending();    
-	         }  
-	         
-	         
+	           }
 			 
+	          
+	        
 			 Pageable pageable = PageRequest.of(listFiltersSelected.getCurrentPage(), listFiltersSelected.getSize(), sort);
 			
 			 products = reamersRepository.findAll(specifications, pageable).getContent();
@@ -513,7 +520,8 @@ public class ReamersService {
 			    
 			    
 			    	if (listFiltersSelected.getCategory() != null) {
-		                predicates.add(builder.equal(builder.lower(reamersRoot.get("family")), listFiltersSelected.getCategory().toLowerCase()));	            
+		                predicates.add(builder.equal(builder.lower(reamersRoot.get("family")), listFiltersSelected.getCategory().toLowerCase()));	
+		                predicates.add(builder.equal(builder.lower(reamersRoot.get("webshop_show_stores")), "All".toLowerCase()));
 		            }
 		            
 		               for(Filter_Selected fi : listFiltersSelected.getFilters_Selected()) {

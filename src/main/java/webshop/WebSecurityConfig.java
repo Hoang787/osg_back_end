@@ -56,7 +56,7 @@ public class WebSecurityConfig {
 	                .csrf(csrf -> csrf.disable()) 
 	                .cors(cors -> cors.configurationSource(request -> {
 	                    CorsConfiguration configuration = new CorsConfiguration();
-	                    configuration.setAllowedOrigins(Arrays.asList("http://localhost:4200"));
+	                    configuration.setAllowedOrigins(Arrays.asList("http://localhost:4200", "https://ww2.osgeurope.com", "172.28.23.10:4200"));
 	                    configuration.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "DELETE"));
 	                    configuration.setAllowedHeaders(Arrays.asList("*"));
 	                    	return configuration;		                    

@@ -2,6 +2,7 @@ package webshop.models;
 
 import java.util.ArrayList;
 
+
 public class Filter_Selected_Categ {
 	
     private String category;
